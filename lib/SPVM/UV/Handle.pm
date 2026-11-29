@@ -56,6 +56,14 @@ Returns the handle type.
 
 This method calls the L<uv_handle_get_type|https://docs.libuv.org/en/v1.x/handle.html#c.uv_handle_get_type> function.
 
+=head2 is_closing
+
+C<method is_closing : int ();>
+
+Checks whether the handle is closing or already closed.
+
+This method calls the L<uv_is_closing|https://docs.libuv.org/en/v1.x/handle.html#c.uv_is_closing> function.
+
 =head1 Well Known Child Classes
 
 =over 2
