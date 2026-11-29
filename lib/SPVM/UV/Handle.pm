@@ -64,6 +64,12 @@ Checks whether the handle is closing or already closed.
 
 This method calls the L<uv_is_closing|https://docs.libuv.org/en/v1.x/handle.html#c.uv_is_closing> function.
 
+=head2 close_raw
+
+C<method close_raw : void ();>
+
+Closes the handle directly by calling the L<uv_close|https://docs.libuv.org/en/v1.x/handle.html#c.uv_close> function without checking L</"is_closing">.
+
 =head1 Well Known Child Classes
 
 =over 2

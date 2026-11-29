@@ -116,3 +116,14 @@ int32_t SPVM__UV__Handle__is_closing(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   return 0;
 }
+
+int32_t SPVM__UV__Handle__close_raw(SPVM_ENV* env, SPVM_VALUE* stack) {
+  
+  SPVM_OBJ* obj_uv_handle = stack[0].oval;
+  
+  uv_handle_t* uv_handle = env->get_pointer(env, stack, obj_uv_handle);
+  
+  uv_close(uv_handle, SPVM__UV__Handle__close_cb);
+  
+  return 0;
+}

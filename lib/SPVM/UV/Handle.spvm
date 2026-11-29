@@ -25,5 +25,7 @@ class UV::Handle : pointer {
   
   native method is_closing : int ();
   
+  native method close_raw : void ();
+  
   native method DESTROY : void ();
 }
