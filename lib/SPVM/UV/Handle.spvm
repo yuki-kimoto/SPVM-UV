@@ -19,7 +19,14 @@ class UV::Handle : pointer {
   has loop : ro UV::Loop;
   
   # Instance Methods
-  native method close_safe : void ($close_cb : UV::Callback::Close = undef);
+  method close_safe : void ($close_cb : UV::Callback::Close = undef) {
+    
+    $self->{close_cb} = $close_cb;
+    
+    unless ($self->is_closing) {
+      $self->close_raw($close_cb);
+    }
+  }
   
   native method get_type : int ();
   
