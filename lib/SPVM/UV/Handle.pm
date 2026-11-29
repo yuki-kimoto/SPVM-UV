@@ -66,9 +66,13 @@ This method calls the L<uv_is_closing|https://docs.libuv.org/en/v1.x/handle.html
 
 =head2 close_raw
 
-C<method close_raw : void ();>
+C<method close_raw : void ($close_cb : L<UV::Callback::Close|SPVM::UV::Callback::Close> = undef);>
 
 Closes the handle directly by calling the L<uv_close|https://docs.libuv.org/en/v1.x/handle.html#c.uv_close> function without checking L</"is_closing">.
+
+The callback $close_cb is invoked when the handle has been closed.
+
+The callback $close_cb is stored in L</"close_cb"> field.
 
 =head1 Well Known Child Classes
 
