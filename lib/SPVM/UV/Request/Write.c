@@ -22,9 +22,6 @@ void SPVM__UV__Request__Write__write_cb(uv_write_t* uv_handle, int status) {
     abort();
   }
   
-  int32_t scope_id = env->enter_scope(env, stack);
-  env->push_mortal(env, stack, obj_uv_req_write);
-  
   assert(obj_cb);
   stack[0].oval = obj_cb;
   stack[1].oval = obj_uv_req_write;
@@ -52,7 +49,6 @@ void SPVM__UV__Request__Write__write_cb(uv_write_t* uv_handle, int status) {
     }
   }
   
-  env->leave_scope(env, stack, scope_id);
 }
 
 int32_t SPVM__UV__Request__Write__new(SPVM_ENV* env, SPVM_VALUE* stack) {
