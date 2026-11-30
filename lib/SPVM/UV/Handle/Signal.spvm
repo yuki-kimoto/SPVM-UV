@@ -20,4 +20,18 @@ class UV::Handle::Signal extends UV::Handle {
   
   native method stop : void ();
   
+  method close : void ($close_cb : UV::Callback::Close = undef) {
+    
+    $self->stop;
+    
+    $self->SUPER::close($close_cb);
+  }
+  
+  method close_safe : void ($close_cb : UV::Callback::Close = undef) {
+    
+    $self->stop;
+    
+    $self->SUPER::close_safe($close_cb);
+  }
+  
 }
