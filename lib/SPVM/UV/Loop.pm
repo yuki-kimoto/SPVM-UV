@@ -31,6 +31,12 @@ C<has uv_handles_h : Hash of L<UV::Handle|SPVM::UV::Handle>;>
 
 A hash that holds active handles associated with this event loop.
 
+=head2 uv_requests_h
+
+C<has uv_requests_h : Hash of L<UV::Request|SPVM::UV::Request>;>
+
+A hash that holds active requests associated with this event loop.
+
 =head1 Class Methods
 
 =head2 new

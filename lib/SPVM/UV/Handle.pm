@@ -48,6 +48,10 @@ Exceptions:
 
 If uv_close fails, an exception is thrown.
 
+=head2 close
+
+Same as L</"close_safe">.
+
 =head2 get_type
 
 C<method get_type : int ();>
