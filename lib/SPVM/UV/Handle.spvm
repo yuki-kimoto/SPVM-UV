@@ -12,6 +12,7 @@ class UV::Handle : pointer {
   
   use Resource::UV;
   use UV::Resource::UV;
+  use UV::Constant as UV_C;
   
   # Fields
   has close_cb : rw UV::Callback::Close;
@@ -26,6 +27,26 @@ class UV::Handle : pointer {
     unless ($self->is_closing) {
       $self->close_raw($close_cb);
     }
+  }
+  
+  method close_safe_v2 : void ($close_cb : UV::Callback::Close = undef) {
+    
+    # Note: If there is no loop, it means the handle is already closed
+    my $uv_loop = $self->{loop};
+    if ($uv_loop) {
+      unless ($self->is_closing) {
+        my $uv_alive = $uv_loop->alive;
+        $self->close_raw($close_cb);
+        unless ($uv_alive) {
+          $uv_loop->run(UV_C->UV_RUN_NOWAIT);
+        }
+      }
+    }
+  }
+  
+  method close : void ($close_cb : UV::Callback::Close = undef) {
+    
+    $self->close_safe_v2($close_cb);
   }
   
   native method get_type : int ();
