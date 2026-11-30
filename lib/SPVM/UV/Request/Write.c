@@ -31,13 +31,11 @@ void SPVM__UV__Request__Write__write_cb(uv_write_t* uv_handle, int status) {
     spvm_diag("[An exception is converted to a warning in SPVM__UV__Request__Write__write_cb]\n%s", env->get_exception_chars(env, stack));
   }
   
-  int32_t scope_id = env->enter_scope(env, stack);
-  env->set_field_object_by_name(env, stack, obj_uv_req_write, "write_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);
+  env->enter_scope(env, stack);
+  env->set_field_object_by_name(env, stack, obj_uv_req_write, "write_buffer", NULL, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
     spvm_diag("[An exception is converted to a warning in SPVM__UV__Request__Write__write_cb]\n%s", env->get_exception_chars(env, stack));
   }
-  env->leave_scope(env, stack, scope_id);
-  
 }
 
 int32_t SPVM__UV__Request__Write__new(SPVM_ENV* env, SPVM_VALUE* stack) {
