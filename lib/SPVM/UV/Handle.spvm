@@ -22,14 +22,14 @@ class UV::Handle : pointer {
   # Instance Methods
   method close_safe : void ($close_cb : UV::Callback::Close = undef) {
     
-    unless ($self->is_closing) {
-      $self->close_raw($close_cb);
-    }
+    $self->close($close_cb);
   }
   
   method close : void ($close_cb : UV::Callback::Close = undef) {
     
-    $self->close_safe($close_cb);
+    unless ($self->is_closing) {
+      $self->close_raw($close_cb);
+    }
   }
   
   native method get_type : int ();

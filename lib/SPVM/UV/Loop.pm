@@ -123,6 +123,8 @@ C<method spawn : int ($uv_process : L<UV::Handle::Process|SPVM::UV::Handle::Proc
 
 Spawns a process with the specified options associated with the event loop, and returns the return value of L<uv_spawn|https://docs.libuv.org/en/v1.x/process.html#c.uv_spawn>.
 
+The callback in L<UV::Handle::Process|SPVM::UV::Handle::Process> C<on_exit_cb> field is set to the callback specified in C<$options>. After the exit callback is invoked, the callback in C<on_exit_cb> field is set to C<undef>.
+
 Exceptions:
 
 $uv_process must be defined. Otherwise an exception is thrown.
