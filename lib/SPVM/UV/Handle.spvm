@@ -22,31 +22,14 @@ class UV::Handle : pointer {
   # Instance Methods
   method close_safe : void ($close_cb : UV::Callback::Close = undef) {
     
-    $self->{close_cb} = $close_cb;
-    
     unless ($self->is_closing) {
       $self->close_raw($close_cb);
     }
   }
   
-  method close_safe_v2 : void ($close_cb : UV::Callback::Close = undef) {
-    
-    # Note: If there is no loop, it means the handle is already closed
-    my $uv_loop = $self->{loop};
-    if ($uv_loop) {
-      unless ($self->is_closing) {
-        my $uv_alive = $uv_loop->alive;
-        $self->close_raw($close_cb);
-        unless ($uv_alive) {
-          $uv_loop->run(UV_C->UV_RUN_NOWAIT);
-        }
-      }
-    }
-  }
-  
   method close : void ($close_cb : UV::Callback::Close = undef) {
     
-    $self->close_safe_v2($close_cb);
+    $self->close_safe($close_cb);
   }
   
   native method get_type : int ();
