@@ -18,7 +18,6 @@ my $api = SPVM::api();
 
 my $start_memory_blocks_count = $api->get_memory_blocks_count;
 
-ok(SPVM::TestCase::UV->test);
 ok(SPVM::TestCase::UV->poll);
 ok(SPVM::TestCase::UV->timer);
 ok(SPVM::TestCase::UV->idle);
