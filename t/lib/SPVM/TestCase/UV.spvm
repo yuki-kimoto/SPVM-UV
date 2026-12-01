@@ -175,10 +175,23 @@ class TestCase::UV {
       $called_count_ref->[0]++;
       $timer_handle->again;
       $timer_handle->stop;
-      $timer_handle->close_safe;
+      $timer_handle->close_safe(method : void ($uv_handle : UV::Handle) {
+        unless ($uv_handle) {
+          die "\$uv_handle is not defined.";
+        }
+      });
+      
+      unless ($timer_handle->close_cb) {
+        die "close_cb is not set";
+      }
     }, 10, 0);
     
     $loop->run(UV_C->UV_RUN_DEFAULT);
+    
+    if ($timer->close_cb) {
+      diag;
+      return 0;
+    }
     
     unless ($called_count_ref->[0] == 1) {
       return 0;
