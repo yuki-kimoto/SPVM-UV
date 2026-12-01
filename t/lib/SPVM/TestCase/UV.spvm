@@ -176,11 +176,21 @@ class TestCase::UV {
       $async_handle->close_safe;
     });
     
+    unless ($async->async_cb) {
+      diag;
+      return 0;
+    }
+    
     $async->send;
     
     $loop->run(UV_C->UV_RUN_DEFAULT);
     
     unless ($called_count_ref->[0] == 1) {
+      return 0;
+    }
+    
+    if ($async->async_cb) {
+      diag;
       return 0;
     }
     
