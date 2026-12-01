@@ -1,3 +1,7 @@
+0.013 2026-12-01
+  [Changes]
+    * close becomes safety when handle is not registered to UV loop.
+    
 0.012 2026-12-01
   [Changes]
     * Set async_cb to undef after close.
