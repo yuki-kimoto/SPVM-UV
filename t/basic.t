@@ -27,6 +27,8 @@ ok(SPVM::TestCase::UV->spawn);
 ok(SPVM::TestCase::UV->signal);
 ok(SPVM::TestCase::UV->tcp);
 
+ok(SPVM::TestCase::UV->close);
+
 {
     my $tmp_dir = File::Temp->newdir;
     my $tmp_dir_path = "$tmp_dir";

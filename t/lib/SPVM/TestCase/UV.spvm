@@ -106,54 +106,6 @@ class TestCase::UV {
       }
     }
     
-    # close - Safetiness;
-    {
-      {
-        my $uv_signal = UV::Handle::Signal->new;
-        $uv_signal->close;
-      }
-
-      {
-        my $uv_idle = UV::Handle::Idle->new;
-        $uv_idle->close;
-      }
-
-      {
-        my $pipe = UV::Handle::Pipe->new;
-        $pipe->close;
-      }
-
-      {
-        my $tcp = UV::Handle::TCP->new;
-        $tcp->close;
-      }
-
-      {
-        my $uv_async = UV::Handle::Async->new;
-        $uv_async->close;
-      }
-
-      {
-        my $uv_fs_event = UV::Handle::FsEvent->new;
-        $uv_fs_event->close;
-      }
-
-      {
-        my $uv_timer = UV::Handle::Timer->new;
-        $uv_timer->close;
-      }
-
-      {
-        my $uv_process = UV::Handle::Process->new;
-        $uv_process->close;
-      }
-
-      {
-        my $uv_poll = UV::Handle::Poll->new;
-        $uv_poll->close;
-      }    
-    }
-    
     return 1;
   }
   
@@ -1274,4 +1226,130 @@ class TestCase::UV {
     return 1;
   }
   
+  static method close : int () {
+    
+    # close - Safetiness;
+    {
+      {
+        my $uv_signal = UV::Handle::Signal->new;
+        $uv_signal->close;
+      }
+
+      {
+        my $uv_idle = UV::Handle::Idle->new;
+        $uv_idle->close;
+      }
+
+      {
+        my $pipe = UV::Handle::Pipe->new;
+        $pipe->close;
+      }
+
+      {
+        my $tcp = UV::Handle::TCP->new;
+        $tcp->close;
+      }
+
+      {
+        my $uv_async = UV::Handle::Async->new;
+        $uv_async->close;
+      }
+
+      {
+        my $uv_fs_event = UV::Handle::FsEvent->new;
+        $uv_fs_event->close;
+      }
+
+      {
+        my $uv_timer = UV::Handle::Timer->new;
+        $uv_timer->close;
+      }
+
+      {
+        my $uv_process = UV::Handle::Process->new;
+        $uv_process->close;
+      }
+
+      {
+        my $uv_poll = UV::Handle::Poll->new;
+        $uv_poll->close;
+      }
+      
+      # close_cb capturing handle across loop run and close
+      {
+        my $uv_loop = UV::Loop->new;
+        my $uv_timer = UV::Handle::Timer->new;
+        $uv_loop->timer_init($uv_timer);
+        
+        my $called = [0];
+        # Capture handle in close_cb to test reference lifetime
+        my $close_cb = [$uv_timer : , $called : ] method : void ($handle : UV::Handle) {
+          $called->[0]++;
+        };
+        $uv_timer->close($close_cb);
+        $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+        
+        unless ($called->[0] == 1) {
+          diag;
+          return 0;
+        }
+        
+        $uv_timer->close;
+        $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+      }
+      
+      # Re-entrant close inside close_cb
+      {
+        my $uv_loop = UV::Loop->new;
+        my $uv_idle = UV::Handle::Idle->new;
+        $uv_loop->idle_init($uv_idle);
+        
+        my $reenter_count = [0];
+        # Call close again inside close_cb
+        my $close_cb = [$uv_idle : , $reenter_count : ] method : void ($handle : UV::Handle) {
+          $reenter_count->[0]++;
+          if ($reenter_count->[0] == 1) {
+            $uv_idle->close;
+          }
+        };
+        $uv_idle->close($close_cb);
+        $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+        
+        unless ($reenter_count->[0] == 1) {
+          diag;
+          return 0;
+        }
+        
+      }
+      
+      # close_cb exists right after close and becomes undef after run
+      {
+        my $uv_loop = UV::Loop->new;
+        my $uv_timer = UV::Handle::Timer->new;
+        $uv_loop->timer_init($uv_timer);
+        
+        my $close_cb = method : void ($handle : UV::Handle) {
+          
+        };
+        $uv_timer->close($close_cb);
+        
+        # Before loop runs, close_cb is still set
+        unless ($uv_timer->close_cb) {
+          diag;
+          return 0;
+        }
+        
+        $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+        
+        # After loop runs, close_cb is cleared to undef
+        if ($uv_timer->close_cb) {
+          diag;
+          return 0;
+        }
+      }
+    }
+    
+    return 1;
+  }
+
 }
