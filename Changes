@@ -1,3 +1,6 @@
+0.015 2026-12-02
+  [Bug Fix]
+    * Fix a bug. "Set close_cb to undef after callback called."
 0.014 2026-12-02
   [Changes]
     * Set close_cb to undef after callback called.
