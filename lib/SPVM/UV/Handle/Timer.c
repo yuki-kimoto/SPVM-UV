@@ -20,18 +20,26 @@ static void SPVM__UV__Handle__Timer__timer_cb(uv_timer_t* uv_handle) {
   SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_handle, "timer_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]Getting 'timer_cb' field failed.");
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Timer__timer_cb]\nGetting UV::Handle::Timer#timer_cb field failed.");
+    goto END_OF_FUNC;
+  }
+  
+  if (!obj_cb) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Timer__timer_cb]\n`timer_cb` is NULL.");
+    goto END_OF_FUNC;
   }
   
   stack[0].oval = obj_cb;
   stack[1].oval = obj_uv_handle;
   env->call_instance_method_by_name(env, stack, "", 2, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[An exception is converted to a warning in SPVM__UV__Handle__Timer__timer_cb]\n%s", env->get_exception_chars(env, stack));
-    return;
+    spvm_diag("[An exception is converted to a warning in SPVM__UV__Handle__Timer__timer_cb]\n`timer_cb` failed. exception='%s'", env->get_exception_chars(env, stack));
+    goto END_OF_FUNC;
   }
   
+  END_OF_FUNC:
+  
+  return;
 }
 
 int32_t SPVM__UV__Handle__Timer__start(SPVM_ENV* env, SPVM_VALUE* stack) {
