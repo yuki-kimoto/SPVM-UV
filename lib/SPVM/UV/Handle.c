@@ -40,21 +40,22 @@ static void SPVM__UV__Handle__close_cb(uv_handle_t* uv_handle) {
     goto END_OF_FUNC;
   }
   
-  SPVM_OBJ* obj_uv_loop = env->get_field_object_by_name(env, stack, obj_uv_handle, "loop", &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) {
-    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nGetting UV::Handle#loop field failed.");
-    goto END_OF_FUNC;
-  }
+  END_OF_FUNC: {
   
-  stack[0].oval = obj_uv_loop;
-  stack[1].oval = obj_uv_handle;
-  env->call_instance_method_by_name(env, stack, "delete_uv_handle", 2, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) {
-    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nCalling UV::Loop#delete_uv_handle failed.");
-    goto END_OF_FUNC;
+    SPVM_OBJ* obj_uv_loop = env->get_field_object_by_name(env, stack, obj_uv_handle, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+    if (error_id) {
+      spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nGetting UV::Handle#loop field failed.");
+    }
+    else {
+      stack[0].oval = obj_uv_loop;
+      stack[1].oval = obj_uv_handle;
+      env->call_instance_method_by_name(env, stack, "delete_uv_handle", 2, &error_id, __func__, FILE_NAME, __LINE__);
+      if (error_id) {
+        spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nCalling UV::Loop#delete_uv_handle failed.");
+        goto END_OF_FUNC;
+      }
+    }
   }
-  
-  END_OF_FUNC:
   
   return;
 }
