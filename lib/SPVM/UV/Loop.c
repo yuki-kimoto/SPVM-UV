@@ -291,36 +291,34 @@ static void SPVM__UV__Loop__exit_cb(uv_process_t* uv_process, int64_t exit_statu
   int32_t error_id = 0;
   
   SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = (SPVM__UV__Handle__HANDLE_DATA*)uv_process->data;
-  if (!uv_handle_data) {
-    return;
-  }
   
   SPVM_ENV* env = uv_handle_data->env;
   SPVM_VALUE* stack = uv_handle_data->stack;
   SPVM_OBJ* obj_uv_process = uv_handle_data->obj_uv_handle;
-  
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_process, "exit_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]Getting 'exit_cb' field failed.");
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Loop__exit_cb]\nGetting UV::Handle::Process#exit_cb field failed.");
+    goto END_OF_FUNC;
   }
   
-  if (obj_cb) {
-    stack[0].oval = obj_cb;
-    stack[1].oval = obj_uv_process;
-    stack[2].lval = exit_status;
-    stack[3].ival = term_signal;
-    env->call_instance_method_by_name(env, stack, "", 4, &error_id, __func__, FILE_NAME, __LINE__);
-    if (error_id) {
-      spvm_diag("[An exception is converted to a warning in SPVM__UV__Loop__exit_cb]\n%s", env->get_exception_chars(env, stack));
-    }
+  if (!obj_cb) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Loop__exit_cb]\n`exit_cb` is NULL.");
+    goto END_OF_FUNC;
   }
   
-  env->set_field_object_by_name(env, stack, obj_uv_process, "exit_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);
+  stack[0].oval = obj_cb;
+  stack[1].oval = obj_uv_process;
+  stack[2].lval = exit_status;
+  stack[3].ival = term_signal;
+  env->call_instance_method_by_name(env, stack, "", 4, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[An exception is converted to a warning in SPVM__UV__Loop__exit_cb]\n%s", env->get_exception_chars(env, stack));
+    spvm_diag("[An exception is converted to a warning in SPVM__UV__Loop__exit_cb]\n`exit_cb` failed. exception='%s'", env->get_exception_chars(env, stack));
+    goto END_OF_FUNC;
   }
   
+  END_OF_FUNC:
+  
+  return;
 }
 
 int32_t SPVM__UV__Loop__spawn(SPVM_ENV* env, SPVM_VALUE* stack) {
