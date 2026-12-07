@@ -20,18 +20,26 @@ static void UV__Handle__Idle__idle_cb(uv_idle_t* uv_handle) {
   SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_handle, "idle_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]Getting 'idle_cb' field failed.");
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in UV__Handle__Idle__idle_cb]\nGetting UV::Handle::Idle#idle_cb field failed.");
+    goto END_OF_FUNC;
+  }
+  
+  if (!obj_cb) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in UV__Handle__Idle__idle_cb]\n`idle_cb` is NULL.");
+    goto END_OF_FUNC;
   }
   
   stack[0].oval = obj_cb;
   stack[1].oval = obj_uv_handle;
   env->call_instance_method_by_name(env, stack, "", 2, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[An exception is converted to a warning in UV__Handle__Idle__idle_cb]\n%s", env->get_exception_chars(env, stack));
-    return;
+    spvm_diag("[An exception is converted to a warning in UV__Handle__Idle__idle_cb]\n`idle_cb` failed. exception='%s'", env->get_exception_chars(env, stack));
+    goto END_OF_FUNC;
   }
   
+  END_OF_FUNC:
+  
+  return;
 }
 
 int32_t SPVM__UV__Handle__Idle__start(SPVM_ENV* env, SPVM_VALUE* stack) {
