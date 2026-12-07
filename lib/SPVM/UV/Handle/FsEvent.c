@@ -20,8 +20,13 @@ static void UV__Handle__FsEvent__fs_event_cb(uv_fs_event_t* uv_handle, const cha
   SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_handle, "fs_event_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]Getting 'fs_event_cb' field failed.");
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in UV__Handle__FsEvent__fs_event_cb]\nGetting UV::Handle::FsEvent#fs_event_cb field failed.");
+    goto END_OF_FUNC;
+  }
+  
+  if (!obj_cb) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in UV__Handle__FsEvent__fs_event_cb]\n`fs_event_cb` is NULL.");
+    goto END_OF_FUNC;
   }
   
   SPVM_OBJ* obj_filename = NULL;
@@ -36,9 +41,13 @@ static void UV__Handle__FsEvent__fs_event_cb(uv_fs_event_t* uv_handle, const cha
   stack[4].ival = (int32_t)status;
   env->call_instance_method_by_name(env, stack, "", 5, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[An exception is converted to a warning in UV__Handle__FsEvent__fs_event_cb]\n%s", env->get_exception_chars(env, stack));
-    return;
+    spvm_diag("[An exception is converted to a warning in UV__Handle__FsEvent__fs_event_cb]\n`fs_event_cb` failed. exception='%s'", env->get_exception_chars(env, stack));
+    goto END_OF_FUNC;
   }
+  
+  END_OF_FUNC:
+  
+  return;
 }
 
 int32_t SPVM__UV__Handle__FsEvent__start(SPVM_ENV* env, SPVM_VALUE* stack) {
