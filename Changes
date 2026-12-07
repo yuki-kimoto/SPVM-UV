@@ -1,5 +1,14 @@
 Revision history for SPVM::UV
 
+0.018 2026-12-08
+  [Changes]
+    - Set close_cb after uv_close.
+    - Improve exception handling in SPVM__UV__Handle__Stream__alloc_cb and SPVM__UV__Handle__close_cb.
+    - Make close_cb field read-only.
+    - Always call delete_uv_handle in SPVM__UV__Handle__close_cb.
+  [Bug Fix]
+    - Fix a bug that close_cb is not set to undef when close_cb dies.
+
 0.017 2026-12-08
   [Changes]
     - Die if handle is already initialized in idle_init, async_init, timer_init, poll_init, pipe_init, spawn, signal_init, fs_event_init, and tcp_init.
