@@ -1,5 +1,13 @@
 Revision history for SPVM::UV
 
+0.017 2026-12-08
+  [Changes]
+    - Die if handle is already initialized in idle_init, async_init, timer_init, poll_init, pipe_init, spawn, signal_init, fs_event_init, and tcp_init.
+    - Set callbacks after libuv start/init/spawn functions succeed.
+    - Improve callback exception messages and diagnostic error handling.
+    - Make xxx_cb fields read-only.
+    - Make xxx_buffer_xxx fields read-only.
+
 0.016 2026-12-03
   [New Features]
     - Add is_active method to UV::Handle class.
