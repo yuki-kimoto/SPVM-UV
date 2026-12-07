@@ -12,7 +12,7 @@ class UV::Handle::Stream extends UV::Handle {
   use UV::Resource::UV;
   
   # Fields
-  has read_cb : rw UV::Callback::Read;
+  has read_cb : ro UV::Callback::Read;
   
   has read_buffer : rw mutable string;
   
