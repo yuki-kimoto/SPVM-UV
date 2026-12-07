@@ -112,12 +112,12 @@ int32_t SPVM__UV__Handle__close_raw(SPVM_ENV* env, SPVM_VALUE* stack) {
   SPVM_OBJ* obj_uv_handle = stack[0].oval;
   SPVM_OBJ* obj_cb = stack[1].oval;
   
-  env->set_field_object_by_name(env, stack, obj_uv_handle, "close_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) return error_id;
-  
   uv_handle_t* uv_handle = env->get_pointer(env, stack, obj_uv_handle);
   
   uv_close(uv_handle, SPVM__UV__Handle__close_cb);
+  
+  env->set_field_object_by_name(env, stack, obj_uv_handle, "close_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   return 0;
 }
