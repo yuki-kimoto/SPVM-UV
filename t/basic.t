@@ -29,6 +29,8 @@ ok(SPVM::TestCase::UV->tcp);
 
 ok(SPVM::TestCase::UV->close);
 
+ok(SPVM::TestCase::UV->init_exception);
+
 {
     my $tmp_dir = File::Temp->newdir;
     my $tmp_dir_path = "$tmp_dir";
