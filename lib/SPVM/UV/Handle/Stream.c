@@ -19,25 +19,35 @@ void SPVM__UV__Handle__Stream__alloc_cb(uv_handle_t* uv_handle, size_t suggested
   
   SPVM_OBJ* obj_buffer = env->get_field_object_by_name(env, stack, obj_uv_handle, "read_buffer", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]%s", env->get_exception_chars(env, stack));
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Stream__alloc_cb]\nGetting UV::Handle::Stream#read_buffer field failed.");
+    goto END_OF_FUNC;
   }
+  
+  if (!obj_buffer) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Stream__alloc_cb]\n`read_buffer` is NULL.");
+    goto END_OF_FUNC;
+  }
+  
   const char* buffer = env->get_chars(env, stack, obj_buffer);
   
   int32_t buffer_length = env->get_field_int_by_name(env, stack, obj_uv_handle, "read_buffer_length", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]%s", env->get_exception_chars(env, stack));
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Stream__alloc_cb]\nGetting UV::Handle::Stream#read_buffer_length field failed.");
+    goto END_OF_FUNC;
   }
   
-  int32_t buffer_offset = env->get_field_int_by_name(env, stack,obj_uv_handle, "read_buffer_offset", &error_id, __func__, FILE_NAME, __LINE__);
+  int32_t buffer_offset = env->get_field_int_by_name(env, stack, obj_uv_handle, "read_buffer_offset", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    spvm_diag("[Unexpected Error]%s", env->get_exception_chars(env, stack));
-    abort();
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__Stream__alloc_cb]\nGetting UV::Handle::Stream#read_buffer_offset field failed.");
+    goto END_OF_FUNC;
   }
   
   uv_buf->base = (char*)buffer + buffer_offset;
   uv_buf->len = buffer_length;
+  
+  END_OF_FUNC:
+  
+  return;
 }
 
 void SPVM__UV__Handle__Stream__read_cb(uv_stream_t* uv_handle, ssize_t nread, const uv_buf_t* buf) {
