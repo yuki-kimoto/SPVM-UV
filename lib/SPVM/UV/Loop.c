@@ -445,10 +445,6 @@ int32_t SPVM__UV__Loop__spawn(SPVM_ENV* env, SPVM_VALUE* stack) {
     goto END_OF_FUNC;
   }
   if (obj_exit_cb) {
-    env->set_field_object_by_name(env, stack, obj_uv_process, "exit_cb", obj_exit_cb, &error_id, __func__, FILE_NAME, __LINE__);
-    if (error_id) {
-      goto END_OF_FUNC;
-    }
     options.exit_cb = SPVM__UV__Loop__exit_cb;
   }
   
@@ -456,6 +452,11 @@ int32_t SPVM__UV__Loop__spawn(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   if (!(status == 0)) {
     error_id = env->die(env, stack, "uv_spawn failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    goto END_OF_FUNC;
+  }
+  
+  env->set_field_object_by_name(env, stack, obj_uv_process, "exit_cb", obj_exit_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) {
     goto END_OF_FUNC;
   }
   
