@@ -1359,6 +1359,42 @@ class TestCase::UV {
       }
     }
     
+    # close_cb throws exception with [$uv_poll : ] captured
+    {
+      my $uv_loop = UV::Loop->new;
+      my $uv_poll = UV::Handle::Poll->new;
+      
+      my $fd1 = -1;
+      my $fd2 = -1;
+      Sys::Socket::Util->inet_socketpair(\$fd1, \$fd2, SOCKET_C->AF_INET, SOCKET_C->SOCK_STREAM, 0);
+      
+      Fn->defer([$fd1 : int, $fd2 : int] method : void () {
+        Sys::IO->close($fd1);
+        Sys::IO->close($fd2);
+      });
+      
+      $uv_loop->poll_init($uv_poll, $fd1);
+      
+      my $close_cb = [$uv_poll : ,] method : void ($handle : UV::Handle) {
+        die "[Test Output]close_cb error";
+      };
+      weaken $close_cb->{uv_poll};
+      
+      $uv_poll->close($close_cb);
+      
+      $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+      
+      if ($uv_poll->close_cb) {
+        diag;
+        return 0;
+      }
+      
+      if ($uv_loop->alive) {
+        diag;
+        return 0;
+      }
+    }
+      
     return 1;
   }
 

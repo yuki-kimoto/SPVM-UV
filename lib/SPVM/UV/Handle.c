@@ -34,14 +34,13 @@ static void SPVM__UV__Handle__close_cb(uv_handle_t* uv_handle) {
     }
   }
   
-  env->set_field_object_by_name(env, stack, obj_uv_handle, "close_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) {
-    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nSetting UV::Handle#close_cb to undef failed.");
-    goto END_OF_FUNC;
-  }
-  
   END_OF_FUNC: {
   
+    env->set_field_object_by_name(env, stack, obj_uv_handle, "close_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);
+    if (error_id) {
+      spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nSetting UV::Handle#close_cb to undef failed.");
+    }
+    
     SPVM_OBJ* obj_uv_loop = env->get_field_object_by_name(env, stack, obj_uv_handle, "loop", &error_id, __func__, FILE_NAME, __LINE__);
     if (error_id) {
       spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__close_cb]\nGetting UV::Handle#loop field failed.");
