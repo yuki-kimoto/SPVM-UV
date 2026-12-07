@@ -95,7 +95,7 @@ class UV::Loop : pointer {
     }
   }
   
-private method set_uv_request : void ($uv_request : UV::Request) {
+  private method set_uv_request : void ($uv_request : UV::Request) {
     
     my $uv_request_address = Fn->to_address($uv_request);
     
