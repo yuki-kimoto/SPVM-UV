@@ -49,14 +49,14 @@ int32_t SPVM__UV__Handle__Signal__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_signal_t* uv_signal = env->get_pointer(env, stack, obj_uv_signal);
   
-  env->set_field_object_by_name(env, stack, obj_uv_signal, "signal_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) return error_id;
-  
   int32_t status = uv_signal_start(uv_signal, UV__Handle__Signal__signal_cb, signum);
   
   if (!(status == 0)) {
     return env->die(env, stack, "uv_signal_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
   }
+  
+  env->set_field_object_by_name(env, stack, obj_uv_signal, "signal_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   return 0;
 }

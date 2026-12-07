@@ -105,6 +105,14 @@ int32_t SPVM__UV__Handle__Stream__read_start(SPVM_ENV* env, SPVM_VALUE* stack) {
     return env->die(env, stack, "$cb must be defined.", __func__, FILE_NAME, __LINE__);
   }
   
+  uv_stream_t* uv_stream = env->get_pointer(env, stack, obj_uv_stream);
+  
+  int32_t status = uv_read_start(uv_stream, SPVM__UV__Handle__Stream__alloc_cb, SPVM__UV__Handle__Stream__read_cb);
+  
+  if (!(status == 0)) {
+    return env->die(env, stack, "uv_read_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  }
+  
   env->set_field_object_by_name(env, stack, obj_uv_stream, "read_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) return error_id;
   
@@ -116,14 +124,6 @@ int32_t SPVM__UV__Handle__Stream__read_start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   env->set_field_int_by_name(env, stack, obj_uv_stream, "read_buffer_offset", buffer_offset, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) return error_id;
-  
-  uv_stream_t* uv_stream = env->get_pointer(env, stack, obj_uv_stream);
-  
-  int32_t status = uv_read_start(uv_stream, SPVM__UV__Handle__Stream__alloc_cb, SPVM__UV__Handle__Stream__read_cb);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_read_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
-  }
   
   return 0;
 }

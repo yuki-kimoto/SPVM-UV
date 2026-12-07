@@ -48,14 +48,14 @@ int32_t SPVM__UV__Handle__Idle__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   uv_idle_t* uv_idle = env->get_pointer(env, stack, obj_uv_idle);
   SPVM__UV__Handle__HANDLE_DATA* uv_idle_data = uv_idle->data;
   
-  env->set_field_object_by_name(env, stack, obj_uv_idle, "idle_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) return error_id;
-  
   int32_t status = uv_idle_start(uv_idle, UV__Handle__Idle__idle_cb);
   
   if (!(status == 0)) {
     return env->die(env, stack, "uv_idle_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
   }
+  
+  env->set_field_object_by_name(env, stack, obj_uv_idle, "idle_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   return 0;
 }

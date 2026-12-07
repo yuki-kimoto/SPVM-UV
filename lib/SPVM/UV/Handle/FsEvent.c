@@ -62,14 +62,14 @@ int32_t SPVM__UV__Handle__FsEvent__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_fs_event_t* uv_fs_event = env->get_pointer(env, stack, obj_uv_fs_event);
   
-  env->set_field_object_by_name(env, stack, obj_uv_fs_event, "fs_event_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) return error_id;
-  
   int32_t status = uv_fs_event_start(uv_fs_event, UV__Handle__FsEvent__fs_event_cb, path, (unsigned int)flags);
   
   if (!(status == 0)) {
     return env->die(env, stack, "uv_fs_event_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
   }
+  
+  env->set_field_object_by_name(env, stack, obj_uv_fs_event, "fs_event_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   return 0;
 }
