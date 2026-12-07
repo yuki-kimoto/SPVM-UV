@@ -48,9 +48,6 @@ int32_t SPVM__UV__Handle__Poll__start(SPVM_ENV* env, SPVM_VALUE* stack) {
     return env->die(env, stack, "$cb must be defined.", __func__, FILE_NAME, __LINE__);
   }
   
-  env->set_field_object_by_name(env, stack, obj_uv_poll, "poll_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
-  if (error_id) return error_id;
-  
   uv_poll_t* uv_poll = env->get_pointer(env, stack, obj_uv_poll);
   
   int32_t status = uv_poll_start(uv_poll, events, SPVM__UV__Handle__Poll__poll_cb);
@@ -58,6 +55,9 @@ int32_t SPVM__UV__Handle__Poll__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   if (!(status == 0)) {
     return env->die(env, stack, "uv_poll_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
   }
+  
+  env->set_field_object_by_name(env, stack, obj_uv_poll, "poll_cb", obj_cb, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   return 0;
 }
