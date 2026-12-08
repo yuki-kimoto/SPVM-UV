@@ -1,5 +1,10 @@
 Revision history for SPVM::UV
-  
+
+0.020 2026-12-08
+  [Changes]
+    - Add duplicate check logic in set_uv_handle, delete_uv_handle, set_uv_request, and delete_uv_request.
+    - Execute close_cb, async_cb, exit_cb, fs_event_cb, idle_cb, signal_cb, alloc_cb, write_cb, read_cb, and poll_cb on a new stack with scope management.
+
 0.019 2026-12-08
   [Changes]
     * If uv_is_closing or closed, stop dont call uv function.
