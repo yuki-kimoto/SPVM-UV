@@ -14,7 +14,10 @@ void SPVM__UV__Handle__Stream__alloc_cb(uv_handle_t* uv_handle, size_t suggested
   SPVM__UV__Handle__HANDLE_DATA* uv_handle_buffer = (SPVM__UV__Handle__HANDLE_DATA*)uv_handle->data;
   
   SPVM_ENV* env = uv_handle_buffer->env;
-  SPVM_VALUE* stack = uv_handle_buffer->stack;
+  SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
+  
   SPVM_OBJ* obj_uv_handle = uv_handle_buffer->obj_uv_handle;
   
   SPVM_OBJ* obj_buffer = env->get_field_object_by_name(env, stack, obj_uv_handle, "read_buffer", &error_id, __func__, FILE_NAME, __LINE__);
@@ -46,6 +49,10 @@ void SPVM__UV__Handle__Stream__alloc_cb(uv_handle_t* uv_handle, size_t suggested
   uv_buf->len = buffer_length;
   
   END_OF_FUNC:
+  
+  env->leave_scope(env, stack, scope_id);
+  
+  env->free_stack(env, stack);
   
   return;
 }
