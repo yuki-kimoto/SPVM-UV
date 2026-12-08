@@ -65,7 +65,7 @@ static void SPVM__UV__Loop__async_cb(uv_async_t* uv_handle) {
   SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = (SPVM__UV__Handle__HANDLE_DATA*)uv_handle->data;
   
   SPVM_ENV* env = uv_handle_data->env;
-  SPVM_VALUE* stack = uv_handle_data->stack;
+  SPVM_VALUE* stack = env->new_stack(env);
   SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_handle, "async_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
@@ -87,6 +87,8 @@ static void SPVM__UV__Loop__async_cb(uv_async_t* uv_handle) {
   }
   
   END_OF_FUNC:
+  
+  env->free_stack(env, stack);
   
   return;
 }
