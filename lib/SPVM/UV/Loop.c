@@ -66,6 +66,9 @@ static void SPVM__UV__Loop__async_cb(uv_async_t* uv_handle) {
   
   SPVM_ENV* env = uv_handle_data->env;
   SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
+  
   SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_handle, "async_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
@@ -87,6 +90,8 @@ static void SPVM__UV__Loop__async_cb(uv_async_t* uv_handle) {
   }
   
   END_OF_FUNC:
+  
+  env->leave_scope(env, stack, scope_id);
   
   env->free_stack(env, stack);
   
@@ -296,6 +301,9 @@ static void SPVM__UV__Loop__exit_cb(uv_process_t* uv_process, int64_t exit_statu
   
   SPVM_ENV* env = uv_handle_data->env;
   SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
+  
   SPVM_OBJ* obj_uv_process = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_cb = env->get_field_object_by_name(env, stack, obj_uv_process, "exit_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
@@ -319,6 +327,8 @@ static void SPVM__UV__Loop__exit_cb(uv_process_t* uv_process, int64_t exit_statu
   }
   
   END_OF_FUNC:
+  
+  env->leave_scope(env, stack, scope_id);
   
   env->free_stack(env, stack);
   
