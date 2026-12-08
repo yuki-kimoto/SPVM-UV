@@ -85,9 +85,12 @@ int32_t SPVM__UV__Handle__Poll__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
     return env->die(env, stack, "$uv_poll must be defined.", __func__, FILE_NAME, __LINE__);
   }
   
+  SPVM_OBJ* obj_loop = env->get_field_object_by_name(env, stack, obj_uv_poll, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
   uv_poll_t* uv_poll = env->get_pointer(env, stack, obj_uv_poll);
   
-  if (!uv_is_closing((uv_handle_t*)uv_poll)) {
+  if (!uv_is_closing((uv_handle_t*)uv_poll) && obj_loop) {
     int32_t status = uv_poll_stop(uv_poll);
     
     if (!(status == 0)) {

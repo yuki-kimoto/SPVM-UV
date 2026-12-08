@@ -94,9 +94,12 @@ int32_t SPVM__UV__Handle__FsEvent__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   SPVM_OBJ* obj_uv_fs_event = stack[0].oval;
   
+  SPVM_OBJ* obj_loop = env->get_field_object_by_name(env, stack, obj_uv_fs_event, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
   uv_fs_event_t* uv_fs_event = env->get_pointer(env, stack, obj_uv_fs_event);
   
-  if (!uv_is_closing((uv_handle_t*)uv_fs_event)) {
+  if (!uv_is_closing((uv_handle_t*)uv_fs_event) && obj_loop) {
     int32_t status = uv_fs_event_stop(uv_fs_event);
     
     if (!(status == 0)) {

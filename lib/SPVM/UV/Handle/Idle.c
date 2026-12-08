@@ -80,9 +80,12 @@ int32_t SPVM__UV__Handle__Idle__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   SPVM_OBJ* obj_uv_idle = stack[0].oval;
   
+  SPVM_OBJ* obj_loop = env->get_field_object_by_name(env, stack, obj_uv_idle, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
   uv_idle_t* uv_idle = env->get_pointer(env, stack, obj_uv_idle);
   
-  if (!uv_is_closing((uv_handle_t*)uv_idle)) {
+  if (!uv_is_closing((uv_handle_t*)uv_idle) && obj_loop) {
     int32_t status = uv_idle_stop(uv_idle);
     
     if (!(status == 0)) {

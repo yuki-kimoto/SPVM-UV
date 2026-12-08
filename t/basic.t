@@ -29,6 +29,8 @@ ok(SPVM::TestCase::UV->tcp);
 
 ok(SPVM::TestCase::UV->close);
 
+ok(SPVM::TestCase::UV->stop);
+
 ok(SPVM::TestCase::UV->init_exception);
 
 {

@@ -80,9 +80,12 @@ int32_t SPVM__UV__Handle__Timer__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   SPVM_OBJ* obj_uv_timer = stack[0].oval;
   
+  SPVM_OBJ* obj_loop = env->get_field_object_by_name(env, stack, obj_uv_timer, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
   uv_timer_t* uv_timer = env->get_pointer(env, stack, obj_uv_timer);
   
-  if (!uv_is_closing((uv_handle_t*)uv_timer)) {
+  if (!uv_is_closing((uv_handle_t*)uv_timer) && obj_loop) {
     int32_t status = uv_timer_stop(uv_timer);
     
     if (!(status == 0)) {

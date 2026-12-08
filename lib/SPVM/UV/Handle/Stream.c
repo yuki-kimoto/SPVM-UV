@@ -160,9 +160,12 @@ int32_t SPVM__UV__Handle__Stream__read_stop(SPVM_ENV* env, SPVM_VALUE* stack) {
     return env->die(env, stack, "$uv_stream must be defined.", __func__, FILE_NAME, __LINE__);
   }
   
+  SPVM_OBJ* obj_loop = env->get_field_object_by_name(env, stack, obj_uv_stream, "loop", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
   uv_stream_t* uv_stream = env->get_pointer(env, stack, obj_uv_stream);
   
-  if (!uv_is_closing((uv_handle_t*)uv_stream)) {
+  if (!uv_is_closing((uv_handle_t*)uv_stream) && obj_loop) {
     int32_t status = uv_read_stop(uv_stream);
     
     if (!(status == 0)) {
