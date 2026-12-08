@@ -1,5 +1,9 @@
 Revision history for SPVM::UV
-
+  
+0.019 2026-12-08
+  [Changes]
+    * If uv_is_closing, stop dont call uv function.
+  
 0.018 2026-12-08
   [Changes]
     - Set close_cb after uv_close.
