@@ -57,6 +57,11 @@ int32_t SPVM__UV__Handle__Timer__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_timer_t* uv_timer = env->get_pointer(env, stack, obj_uv_timer);
   
+  // Reject start on closing handle
+  if (uv_is_closing((uv_handle_t*)uv_timer)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
   int32_t status = uv_timer_start(uv_timer, SPVM__UV__Handle__Timer__timer_cb, (uint64_t)timeout_msec, (uint64_t)interval_msec);
   
   if (!(status == 0)) {
@@ -77,10 +82,12 @@ int32_t SPVM__UV__Handle__Timer__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_timer_t* uv_timer = env->get_pointer(env, stack, obj_uv_timer);
   
-  int32_t status = uv_timer_stop(uv_timer);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_timer_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  if (!uv_is_closing((uv_handle_t*)uv_timer)) {
+    int32_t status = uv_timer_stop(uv_timer);
+    
+    if (!(status == 0)) {
+      return env->die(env, stack, "uv_timer_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    }
   }
   
   env->set_field_object_by_name(env, stack, obj_uv_timer, "timer_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);

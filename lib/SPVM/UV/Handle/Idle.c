@@ -54,6 +54,12 @@ int32_t SPVM__UV__Handle__Idle__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   }
   
   uv_idle_t* uv_idle = env->get_pointer(env, stack, obj_uv_idle);
+  
+  // Reject start on closing handle
+  if (uv_is_closing((uv_handle_t*)uv_idle)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
   SPVM__UV__Handle__HANDLE_DATA* uv_idle_data = uv_idle->data;
   
   int32_t status = uv_idle_start(uv_idle, UV__Handle__Idle__idle_cb);
@@ -76,10 +82,12 @@ int32_t SPVM__UV__Handle__Idle__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_idle_t* uv_idle = env->get_pointer(env, stack, obj_uv_idle);
   
-  int32_t status = uv_idle_stop(uv_idle);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_idle_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  if (!uv_is_closing((uv_handle_t*)uv_idle)) {
+    int32_t status = uv_idle_stop(uv_idle);
+    
+    if (!(status == 0)) {
+      return env->die(env, stack, "uv_idle_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    }
   }
   
   env->set_field_object_by_name(env, stack, obj_uv_idle, "idle_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);

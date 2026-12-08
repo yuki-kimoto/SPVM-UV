@@ -124,6 +124,11 @@ int32_t SPVM__UV__Handle__Stream__read_start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_stream_t* uv_stream = env->get_pointer(env, stack, obj_uv_stream);
   
+  // Reject read_start on closing handle
+  if (uv_is_closing((uv_handle_t*)uv_stream)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
   int32_t status = uv_read_start(uv_stream, SPVM__UV__Handle__Stream__alloc_cb, SPVM__UV__Handle__Stream__read_cb);
   
   if (!(status == 0)) {
@@ -157,11 +162,12 @@ int32_t SPVM__UV__Handle__Stream__read_stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_stream_t* uv_stream = env->get_pointer(env, stack, obj_uv_stream);
   
-  // Stop reading data from the stream
-  int32_t status = uv_read_stop(uv_stream);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_read_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  if (!uv_is_closing((uv_handle_t*)uv_stream)) {
+    int32_t status = uv_read_stop(uv_stream);
+    
+    if (!(status == 0)) {
+      return env->die(env, stack, "uv_read_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    }
   }
   
   env->set_field_object_by_name(env, stack, obj_uv_stream, "read_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);

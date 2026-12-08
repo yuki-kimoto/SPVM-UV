@@ -58,6 +58,11 @@ int32_t SPVM__UV__Handle__Poll__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_poll_t* uv_poll = env->get_pointer(env, stack, obj_uv_poll);
   
+  // Reject start on closing handle
+  if (uv_is_closing((uv_handle_t*)uv_poll)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
   int32_t status = uv_poll_start(uv_poll, events, SPVM__UV__Handle__Poll__poll_cb);
   
   if (!(status == 0)) {
@@ -82,11 +87,12 @@ int32_t SPVM__UV__Handle__Poll__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_poll_t* uv_poll = env->get_pointer(env, stack, obj_uv_poll);
   
-  // Stop polling
-  int32_t status = uv_poll_stop(uv_poll);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_poll_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  if (!uv_is_closing((uv_handle_t*)uv_poll)) {
+    int32_t status = uv_poll_stop(uv_poll);
+    
+    if (!(status == 0)) {
+      return env->die(env, stack, "uv_poll_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    }
   }
   
   env->set_field_object_by_name(env, stack, obj_uv_poll, "poll_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);

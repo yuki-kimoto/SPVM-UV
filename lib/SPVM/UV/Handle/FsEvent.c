@@ -71,6 +71,11 @@ int32_t SPVM__UV__Handle__FsEvent__start(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_fs_event_t* uv_fs_event = env->get_pointer(env, stack, obj_uv_fs_event);
   
+  // Reject start on closing handle
+  if (uv_is_closing((uv_handle_t*)uv_fs_event)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
   int32_t status = uv_fs_event_start(uv_fs_event, UV__Handle__FsEvent__fs_event_cb, path, (unsigned int)flags);
   
   if (!(status == 0)) {
@@ -91,10 +96,12 @@ int32_t SPVM__UV__Handle__FsEvent__stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   uv_fs_event_t* uv_fs_event = env->get_pointer(env, stack, obj_uv_fs_event);
   
-  int32_t status = uv_fs_event_stop(uv_fs_event);
-  
-  if (!(status == 0)) {
-    return env->die(env, stack, "uv_fs_event_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  if (!uv_is_closing((uv_handle_t*)uv_fs_event)) {
+    int32_t status = uv_fs_event_stop(uv_fs_event);
+    
+    if (!(status == 0)) {
+      return env->die(env, stack, "uv_fs_event_stop failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+    }
   }
   
   env->set_field_object_by_name(env, stack, obj_uv_fs_event, "fs_event_cb", NULL, &error_id, __func__, FILE_NAME, __LINE__);
