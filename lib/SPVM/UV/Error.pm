@@ -1,71 +1,25 @@
 package SPVM::UV::Error;
 
-
-
 1;
-
-=encoding utf8
 
 =head1 Name
 
-SPVM::UV::Error - Short Description
+SPVM::UV::Error - libuv Errors
 
 =head1 Description
 
-UV::Error class in L<SPVM> has methods to do someting.
+UV::Error class in L<SPVM> represents libuv errors.
 
 =head1 Usage
 
   use UV::Error;
 
-=head1 Details
-
-
-
 =head1 Super Class
 
-
-
-=head1 Interfaces
-
-
-
-=head1 Enumerations
-
-
-
-=head1 Fields
-
-
-
-=head1 Class Methods
-
-
-
-=head1 Instance Methods
-
-
-
-=head1 Well Known Child Classes
-
-
-
-=head1 See Also
-
-
-
-
-=head1 Repository
-
-
-
-=head1 Author
-
-Yuki Kimoto C<kimoto.yuki@gmail.com>
+L<Error|SPVM::Error>
 
 =head1 Copyright & License
 
 Copyright (c) 2026 Yuki Kimoto
 
 MIT License
-
