@@ -2,15 +2,11 @@ use Test::More;
 
 use strict;
 use warnings;
-use FindBin;
-use lib "$FindBin::Bin/lib";
+use lib 't/lib';
 
 use File::Temp ();
 
-use SPVM 'TestCase::UV';
-
-use SPVM 'UV';
-use SPVM::UV;
+use SPVM 'TestCase::UV::FsEvent';
 
 my $api = SPVM::api();
 
@@ -27,7 +23,7 @@ my $start_memory_blocks_count = $api->get_memory_blocks_count;
       require Win32;
       $tmp_dir_path = Win32::GetLongPathName($tmp_dir_path);
     }
-    ok(SPVM::TestCase::UV->fs_event($tmp_dir_path));
+    ok(SPVM::TestCase::UV::FsEvent->fs_event($tmp_dir_path));
   }
   {
     my $tmp_dir = File::Temp->newdir;
@@ -37,7 +33,7 @@ my $start_memory_blocks_count = $api->get_memory_blocks_count;
       require Win32;
       $tmp_dir_path = Win32::GetLongPathName($tmp_dir_path);
     }
-    ok(SPVM::TestCase::UV->fs_event_constants($tmp_dir_path));
+    ok(SPVM::TestCase::UV::FsEvent->fs_event_constants($tmp_dir_path));
   }
 }
 
