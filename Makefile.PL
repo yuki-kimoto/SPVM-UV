@@ -152,6 +152,7 @@ package MY {
         'UV::Handle::Signal',
         'UV::Handle::FsEvent',
         'UV::Handle::TCP',
+        'UV::Handle::UDP',
       ];
       
       $options->{precompile_classes} = [

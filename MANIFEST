@@ -93,6 +93,10 @@ lib/SPVM/UV/Handle/Timer.build
 lib/SPVM/UV/Handle/Timer.c
 lib/SPVM/UV/Handle/Timer.pm
 lib/SPVM/UV/Handle/Timer.spvm
+lib/SPVM/UV/Handle/UDP.build
+lib/SPVM/UV/Handle/UDP.c
+lib/SPVM/UV/Handle/UDP.pm
+lib/SPVM/UV/Handle/UDP.spvm
 lib/SPVM/UV/Loop.build
 lib/SPVM/UV/Loop.c
 lib/SPVM/UV/Loop.pm
