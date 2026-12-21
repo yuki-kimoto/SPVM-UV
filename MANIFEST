@@ -16,6 +16,7 @@ lib/SPVM/UV/Callback/Async.pm
 lib/SPVM/UV/Callback/Async.spvm
 lib/SPVM/UV/Callback/Close.pm
 lib/SPVM/UV/Callback/Close.spvm
+lib/SPVM/UV/Callback/Connect.pm
 lib/SPVM/UV/Callback/Connect.spvm
 lib/SPVM/UV/Callback/Exit.pm
 lib/SPVM/UV/Callback/Exit.spvm
