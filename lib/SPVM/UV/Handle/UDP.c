@@ -240,3 +240,30 @@ int32_t SPVM__UV__Handle__UDP__recv_stop(SPVM_ENV* env, SPVM_VALUE* stack) {
   
   return 0;
 }
+
+int32_t SPVM__UV__Handle__UDP__connect(SPVM_ENV* env, SPVM_VALUE* stack) {
+  SPVM_OBJ* obj_uv_udp = stack[0].oval;
+  SPVM_OBJ* obj_addr = stack[1].oval;
+  
+  if (!obj_uv_udp) {
+    return env->die(env, stack, "$uv_udp must be defined.", __func__, FILE_NAME, __LINE__);
+  }
+  if (!obj_addr) {
+    return env->die(env, stack, "$addr must be defined.", __func__, FILE_NAME, __LINE__);
+  }
+  
+  uv_udp_t* uv_udp = env->get_pointer(env, stack, obj_uv_udp);
+  if (uv_is_closing((uv_handle_t*)uv_udp)) {
+    return env->die(env, stack, "The handle is closing.", __func__, FILE_NAME, __LINE__);
+  }
+  
+  const struct sockaddr* addr = env->get_pointer(env, stack, obj_addr);
+  
+  // Pass NULL to disconnect in libuv if needed in the future
+  int32_t status = uv_udp_connect(uv_udp, addr);
+  if (status != 0) {
+    return env->die(env, stack, "uv_udp_connect failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
+  }
+  
+  return 0;
+}
