@@ -146,7 +146,7 @@ package MY {
         'UV::Handle::Stream',
         'UV::Request',
         'UV::Request::Write',
-        'UV::Request::Write',
+        'UV::Request::Send',
         'UV::StdioContainer',
         'UV::Handle::Process',
         'UV::Handle::Signal',

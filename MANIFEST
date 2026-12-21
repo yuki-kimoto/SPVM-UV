@@ -26,6 +26,10 @@ lib/SPVM/UV/Callback/Poll.pm
 lib/SPVM/UV/Callback/Poll.spvm
 lib/SPVM/UV/Callback/Read.pm
 lib/SPVM/UV/Callback/Read.spvm
+lib/SPVM/UV/Callback/Recv.pm
+lib/SPVM/UV/Callback/Recv.spvm
+lib/SPVM/UV/Callback/Send.pm
+lib/SPVM/UV/Callback/Send.spvm
 lib/SPVM/UV/Callback/Signal.pm
 lib/SPVM/UV/Callback/Signal.spvm
 lib/SPVM/UV/Callback/Timer.pm
@@ -107,6 +111,10 @@ lib/SPVM/UV/Request.build
 lib/SPVM/UV/Request.c
 lib/SPVM/UV/Request.pm
 lib/SPVM/UV/Request.spvm
+lib/SPVM/UV/Request/Send.build
+lib/SPVM/UV/Request/Send.c
+lib/SPVM/UV/Request/Send.pm
+lib/SPVM/UV/Request/Send.spvm
 lib/SPVM/UV/Request/Write.build
 lib/SPVM/UV/Request/Write.c
 lib/SPVM/UV/Request/Write.pm
