@@ -31,4 +31,13 @@ class UV::Handle::UDP extends UV::Handle {
   
   native method connect : void ($addr : Sys::Socket::Sockaddr);
   
+  method close : void ($close_cb : UV::Callback::Close = undef) {
+    
+    if ($self->{loop}) {
+      $self->recv_stop;
+      
+      $self->SUPER::close($close_cb);
+    }
+  }
+  
 }
