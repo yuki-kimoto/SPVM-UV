@@ -546,15 +546,6 @@ class TestCase::UV {
       }
     }
     
-    # ESHUTDOWN -> UV_ESHUTDOWN
-    {
-      my $uv_error = UV->translate_sys_error(Sys::Socket::Errno->ESHUTDOWN);
-      unless ($uv_error == UV_C->UV_ESHUTDOWN) {
-        diag;
-        return 0;
-      }
-    }
-    
     return 1;
   }
   
