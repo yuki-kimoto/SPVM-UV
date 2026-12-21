@@ -63,6 +63,11 @@ Socket IO:
 C<static method strerror : string ($status : int);>
 
 Gets human-readable description for an error code by calling L<uv_strerror_r|https://docs.libuv.org/en/v1.x/errors.html#c.uv_strerror_r>, and returns it as a string.
+=head2 translate_sys_error
+
+C<static method translate_sys_error : int ($sys_errno : int);>
+
+Translates a system error code into a libuv error code by calling L<uv_translate_sys_error|https://docs.libuv.org/en/v1.x/errors.html#c.uv_translate_sys_error>, and returns it.
 
 =head1 Modules
 
