@@ -77,6 +77,18 @@ Translates a system error code into a libuv error code by calling L<uv_translate
 
 =item * L<UV::Constant|SPVM::UV::Constant>
 
+=item * L<UV::Error|SPVM::UV::Error>
+
+=item * L<UV::Error::ECONNABORTED|SPVM::UV::Error::ECONNABORTED>
+
+=item * L<UV::Error::ECANCELED|SPVM::UV::Error::ECANCELED>
+
+=item * L<UV::Error::ECONNRESET|SPVM::UV::Error::ECONNRESET>
+
+=item * L<UV::Error::EPIPE|SPVM::UV::Error::EPIPE>
+
+=item * L<UV::Error::ESHUTDOWN|SPVM::UV::Error::ESHUTDOWN>
+
 =item * L<UV::ProcessOptions|SPVM::UV::ProcessOptions>
 
 =item * L<UV::StdioContainer|SPVM::UV::StdioContainer>
@@ -90,6 +102,8 @@ Translates a system error code into a libuv error code by calling L<uv_translate
 =item * L<UV::Handle::Pipe|SPVM::UV::Handle::Pipe>
 
 =item * L<UV::Handle::TCP|SPVM::UV::Handle::TCP>
+
+=item * L<UV::Handle::UDP|SPVM::UV::Handle::UDP>
 
 =item * L<UV::Handle::Async|SPVM::UV::Handle::Async>
 
@@ -109,7 +123,15 @@ Translates a system error code into a libuv error code by calling L<uv_translate
 
 =item * L<UV::Request::Write|SPVM::UV::Request::Write>
 
+=item * L<UV::Request::Connect|SPVM::UV::Request::Connect>
+
+=item * L<UV::Request::Send|SPVM::UV::Request::Send>
+
 =item * L<UV::Callback::Write|SPVM::UV::Callback::Write>
+
+=item * L<UV::Callback::Connect|SPVM::UV::Callback::Connect>
+
+=item * L<UV::Callback::Send|SPVM::UV::Callback::Send>
 
 =item * L<UV::Callback::Signal|SPVM::UV::Callback::Signal>
 
@@ -118,6 +140,8 @@ Translates a system error code into a libuv error code by calling L<uv_translate
 =item * L<UV::Callback::Async|SPVM::UV::Callback::Async>
 
 =item * L<UV::Callback::Read|SPVM::UV::Callback::Read>
+
+=item * L<UV::Callback::Recv|SPVM::UV::Callback::Recv>
 
 =item * L<UV::Callback::Close|SPVM::UV::Callback::Close>
 
