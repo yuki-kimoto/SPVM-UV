@@ -6,6 +6,7 @@ class TestCase::UV {
   use Sys::IO;
   use Sys::Socket::Util;
   use UV::Constant as UV_C;
+  use Sys::Socket::Errno;
   
   # Error tests
   use UV::Error;
@@ -520,6 +521,38 @@ class TestCase::UV {
       
       $uv_tcp->close_safe;
       $uv_loop->run(UV_C->UV_RUN_DEFAULT);
+    }
+    
+    return 1;
+  }
+  
+  static method translate_sys_error : int () {
+    
+    # ECONNRESET -> UV_ECONNRESET
+    {
+      my $uv_error = UV->translate_sys_error(Sys::Socket::Errno->ECONNRESET);
+      unless ($uv_error == UV_C->UV_ECONNRESET) {
+        diag;
+        return 0;
+      }
+    }
+    
+    # ECONNABORTED -> UV_ECONNABORTED
+    {
+      my $uv_error = UV->translate_sys_error(Sys::Socket::Errno->ECONNABORTED);
+      unless ($uv_error == UV_C->UV_ECONNABORTED) {
+        diag;
+        return 0;
+      }
+    }
+    
+    # ESHUTDOWN -> UV_ESHUTDOWN
+    {
+      my $uv_error = UV->translate_sys_error(Sys::Socket::Errno->ESHUTDOWN);
+      unless ($uv_error == UV_C->UV_ESHUTDOWN) {
+        diag;
+        return 0;
+      }
     }
     
     return 1;

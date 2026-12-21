@@ -21,6 +21,8 @@ ok(SPVM::TestCase::UV->stop);
 
 ok(SPVM::TestCase::UV->init_exception);
 
+ok(SPVM::TestCase::UV->translate_sys_error);
+
 # Version check
 is($SPVM::UV::VERSION, $api->get_version_string("UV"));
 
