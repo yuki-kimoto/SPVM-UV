@@ -16,6 +16,7 @@ lib/SPVM/UV/Callback/Async.pm
 lib/SPVM/UV/Callback/Async.spvm
 lib/SPVM/UV/Callback/Close.pm
 lib/SPVM/UV/Callback/Close.spvm
+lib/SPVM/UV/Callback/Connect.spvm
 lib/SPVM/UV/Callback/Exit.pm
 lib/SPVM/UV/Callback/Exit.spvm
 lib/SPVM/UV/Callback/FsEvent.pm
@@ -111,6 +112,10 @@ lib/SPVM/UV/Request.build
 lib/SPVM/UV/Request.c
 lib/SPVM/UV/Request.pm
 lib/SPVM/UV/Request.spvm
+lib/SPVM/UV/Request/Connect.build
+lib/SPVM/UV/Request/Connect.c
+lib/SPVM/UV/Request/Connect.pm
+lib/SPVM/UV/Request/Connect.spvm
 lib/SPVM/UV/Request/Send.build
 lib/SPVM/UV/Request/Send.c
 lib/SPVM/UV/Request/Send.pm

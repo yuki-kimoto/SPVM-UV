@@ -147,6 +147,7 @@ package MY {
         'UV::Request',
         'UV::Request::Write',
         'UV::Request::Send',
+        'UV::Request::Connect',
         'UV::StdioContainer',
         'UV::Handle::Process',
         'UV::Handle::Signal',
