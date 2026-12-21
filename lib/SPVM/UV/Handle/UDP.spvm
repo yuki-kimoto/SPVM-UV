@@ -13,9 +13,13 @@ class UV::Handle::UDP extends UV::Handle {
   use Sys::Socket::Sockaddr;
   
   # Fields
-  has recv_buffer : mutable string;
+  has recv_cb : ro UV::Callback::Recv;
   
-  has recv_cb : UV::Callback::Recv;
+  has recv_buffer : ro mutable string;
+  
+  has recv_buffer_length : ro int;
+  
+  has recv_buffer_offset : ro int;
   
   # Class methods
   native static method new : UV::Handle::UDP ();
@@ -25,7 +29,7 @@ class UV::Handle::UDP extends UV::Handle {
   
   native method send : UV::Request::Send ($data : string, $addr : Sys::Socket::Sockaddr, $send_cb : UV::Callback::Send);
   
-  native method recv_start : void ($recv_cb : UV::Callback::Recv);
+  native method recv_start : void ($buffer : mutable string, $buffer_length : int, $cb : UV::Callback::Recv, $buffer_offset : int = 0);
   
   native method recv_stop : void ();
   

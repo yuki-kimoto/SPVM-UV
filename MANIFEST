@@ -154,9 +154,11 @@ t/lib/SPVM/TestCase/UV/Signal.spvm
 t/lib/SPVM/TestCase/UV/Spawn.spvm
 t/lib/SPVM/TestCase/UV/TCP.spvm
 t/lib/SPVM/TestCase/UV/Timer.spvm
+t/lib/SPVM/TestCase/UV/UDP.spvm
 t/pipe.t
 t/poll.t
 t/signal.t
 t/spawn.t
 t/tcp.t
 t/timer.t
+t/udp.t

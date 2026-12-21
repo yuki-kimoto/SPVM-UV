@@ -7,43 +7,82 @@
 
 static const char* FILE_NAME = "UV/Handle/UDP.c";
 
-static void alloc_cb(uv_handle_t* handle, size_t suggested_size, uv_buf_t* buf) {
-  SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = handle->data;
-  SPVM_ENV* env = uv_handle_data->env;
-  SPVM_VALUE* stack = uv_handle_data->stack;
+void SPVM__UV__Handle__UDP__alloc_cb(uv_handle_t* uv_handle, size_t suggested_size, uv_buf_t* uv_buf) {
   
   int32_t error_id = 0;
   
-  SPVM_OBJ* obj_uv_udp = uv_handle_data->obj_uv_handle;
+  SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = (SPVM__UV__Handle__HANDLE_DATA*)uv_handle->data;
   
-  // Fetch recv buffer managed on SPVM side
-  SPVM_OBJ* obj_buf = env->get_field_object_by_name(env, stack, obj_uv_udp, "recv_buffer", &error_id, __func__, FILE_NAME, __LINE__);
+  SPVM_ENV* env = uv_handle_data->env;
+  SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
+  
+  uv_buf->base = NULL;
+  uv_buf->len = 0;
+  
+  SPVM_OBJ* obj_uv_handle = uv_handle_data->obj_uv_handle;
+  
+  SPVM_OBJ* obj_buffer = env->get_field_object_by_name(env, stack, obj_uv_handle, "recv_buffer", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) {
-    buf->base = NULL;
-    buf->len = 0;
-    return;
-  }
-  if (!obj_buf) {
-    buf->base = NULL;
-    buf->len = 0;
-    return;
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__UDP__alloc_cb]\nGetting UV::Handle::UDP#recv_buffer field failed.");
+    goto END_OF_FUNC;
   }
   
-  buf->base = (char*)env->get_chars(env, stack, obj_buf);
-  buf->len = env->length(env, stack, obj_buf);
+  if (!obj_buffer) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__UDP__alloc_cb]\n`recv_buffer` is NULL.");
+    goto END_OF_FUNC;
+  }
+  
+  int32_t buffer_length = env->get_field_int_by_name(env, stack, obj_uv_handle, "recv_buffer_length", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__UDP__alloc_cb]\nGetting UV::Handle::UDP#recv_buffer_length field failed.");
+    goto END_OF_FUNC;
+  }
+  
+  int32_t buffer_offset = env->get_field_int_by_name(env, stack, obj_uv_handle, "recv_buffer_offset", &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__UDP__alloc_cb]\nGetting UV::Handle::UDP#recv_buffer_offset field failed.");
+    goto END_OF_FUNC;
+  }
+  
+  int32_t obj_buffer_length = env->length(env, stack, obj_buffer);
+  if (buffer_offset < 0 || buffer_length < 0 || buffer_offset > obj_buffer_length || buffer_length > obj_buffer_length - buffer_offset) {
+    spvm_diag("[Unexpected Error][An exception is converted to a warning in SPVM__UV__Handle__UDP__alloc_cb]\nInvalid recv_buffer range.");
+    goto END_OF_FUNC;
+  }
+  
+  const char* buffer = env->get_chars(env, stack, obj_buffer);
+  
+  uv_buf->base = (char*)buffer + buffer_offset;
+  uv_buf->len = (size_t)buffer_length;
+  
+  END_OF_FUNC:
+  
+  env->leave_scope(env, stack, scope_id);
+  
+  env->free_stack(env, stack);
+  
+  return;
 }
 
 static void recv_cb(uv_udp_t* handle, ssize_t nread, const uv_buf_t* buf, const struct sockaddr* addr, unsigned flags) {
-  SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = handle->data;
+  SPVM__UV__Handle__HANDLE_DATA* uv_handle_data = (SPVM__UV__Handle__HANDLE_DATA*)handle->data;
+  if (!uv_handle_data) {
+    return;
+  }
+  
   SPVM_ENV* env = uv_handle_data->env;
-  SPVM_VALUE* stack = uv_handle_data->stack;
+  SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
   
   int32_t error_id = 0;
   
   SPVM_OBJ* obj_uv_udp = uv_handle_data->obj_uv_handle;
   SPVM_OBJ* obj_recv_cb = env->get_field_object_by_name(env, stack, obj_uv_udp, "recv_cb", &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id || !obj_recv_cb) {
-    return;
+    goto END_OF_FUNC;
   }
   
   // Build SPVM string for received payload
@@ -60,7 +99,7 @@ static void recv_cb(uv_udp_t* handle, ssize_t nread, const uv_buf_t* buf, const 
     obj_addr = env->new_pointer_object_by_name(env, stack, "Sys::Socket::Sockaddr", addr_copy, &error_id, __func__, FILE_NAME, __LINE__);
     if (error_id) {
       env->set_exception(env, stack, env->get_exception(env, stack));
-      return;
+      goto END_OF_FUNC;
     }
   }
   
@@ -75,16 +114,27 @@ static void recv_cb(uv_udp_t* handle, ssize_t nread, const uv_buf_t* buf, const 
   if (error_id) {
     env->set_exception(env, stack, env->get_exception(env, stack));
   }
+  
+  END_OF_FUNC:
+  
+  env->leave_scope(env, stack, scope_id);
+  
+  env->free_stack(env, stack);
+  
+  return;
 }
 
 static void send_cb(uv_udp_send_t* req, int status) {
-  SPVM__UV__Handle__HANDLE_DATA* req_data = req->data;
+  SPVM__UV__Handle__HANDLE_DATA* req_data = (SPVM__UV__Handle__HANDLE_DATA*)req->data;
   if (!req_data) {
     return;
   }
   
   SPVM_ENV* env = req_data->env;
-  SPVM_VALUE* stack = req_data->stack;
+  SPVM_VALUE* stack = env->new_stack(env);
+  
+  int32_t scope_id = env->enter_scope(env, stack);
+  
   SPVM_OBJ* obj_req = req_data->obj_uv_handle;
   
   int32_t error_id = 0;
@@ -103,6 +153,12 @@ static void send_cb(uv_udp_send_t* req, int status) {
       env->set_exception(env, stack, env->get_exception(env, stack));
     }
   }
+  
+  env->leave_scope(env, stack, scope_id);
+  
+  env->free_stack(env, stack);
+  
+  return;
 }
 
 int32_t SPVM__UV__Handle__UDP__new(SPVM_ENV* env, SPVM_VALUE* stack) {
@@ -202,21 +258,41 @@ int32_t SPVM__UV__Handle__UDP__recv_start(SPVM_ENV* env, SPVM_VALUE* stack) {
   int32_t error_id = 0;
   
   SPVM_OBJ* obj_uv_udp = stack[0].oval;
-  SPVM_OBJ* obj_recv_cb = stack[1].oval;
+  SPVM_OBJ* obj_recv_buffer = stack[1].oval;
+  int32_t recv_buffer_length = stack[2].ival;
+  SPVM_OBJ* obj_recv_cb = stack[3].oval;
+  int32_t recv_buffer_offset = stack[4].ival;
   
   if (!obj_uv_udp) {
     return env->die(env, stack, "$uv_udp must be defined.", __func__, FILE_NAME, __LINE__);
+  }
+  if (!obj_recv_buffer) {
+    return env->die(env, stack, "$recv_buffer must be defined.", __func__, FILE_NAME, __LINE__);
   }
   if (!obj_recv_cb) {
     return env->die(env, stack, "$recv_cb must be defined.", __func__, FILE_NAME, __LINE__);
   }
   
+  int32_t obj_buffer_length = env->length(env, stack, obj_recv_buffer);
+  if (recv_buffer_offset < 0 || recv_buffer_length < 0 || recv_buffer_offset > obj_buffer_length || recv_buffer_length > obj_buffer_length - recv_buffer_offset) {
+    return env->die(env, stack, "Invalid recv_buffer range.", __func__, FILE_NAME, __LINE__);
+  }
+  
   uv_udp_t* uv_udp = env->get_pointer(env, stack, obj_uv_udp);
+  
+  env->set_field_object_by_name(env, stack, obj_uv_udp, "recv_buffer", obj_recv_buffer, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
+  env->set_field_int_by_name(env, stack, obj_uv_udp, "recv_buffer_length", recv_buffer_length, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
+  
+  env->set_field_int_by_name(env, stack, obj_uv_udp, "recv_buffer_offset", recv_buffer_offset, &error_id, __func__, FILE_NAME, __LINE__);
+  if (error_id) return error_id;
   
   env->set_field_object_by_name(env, stack, obj_uv_udp, "recv_cb", obj_recv_cb, &error_id, __func__, FILE_NAME, __LINE__);
   if (error_id) return error_id;
   
-  int32_t status = uv_udp_recv_start(uv_udp, alloc_cb, recv_cb);
+  int32_t status = uv_udp_recv_start(uv_udp, SPVM__UV__Handle__UDP__alloc_cb, recv_cb);
   if (status != 0) {
     return env->die(env, stack, "uv_udp_recv_start failed. status=%d.", __func__, FILE_NAME, __LINE__, status);
   }
